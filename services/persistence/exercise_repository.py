@@ -54,7 +54,11 @@ def create_user(username: str) -> sqlite3.Row:
 def get_or_create_user(username: str) -> sqlite3.Row:
     user = get_user(username)
     if user is None:
-        user = create_user(username)
+        try:
+            user = create_user(username)
+        except sqlite3.IntegrityError:
+            # Another session created the same user in the meantime
+            user = get_user(username)
     return user
 
 def add_exercise(user_id, exercise_name, reps, sets, time):
@@ -86,5 +90,6 @@ def get_users_exercises(user_id):
     # FIXED table name from 'exercises' to 'exercise'
     return conn.execute("""
         SELECT * FROM exercise
-        WHERE user_id = ?                                  
+        WHERE user_id = ?
+        ORDER BY created_at DESC
     """, (user_id,)).fetchall()

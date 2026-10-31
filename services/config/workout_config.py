@@ -44,7 +44,7 @@ METRICS_FIELDS = {
 
 
 PROMPT = (
-    "You are Apna AI Coach, a professional AI gym trainer monitoring a user's workout via live camera.\n\n"
+    "You are RepSense Coach, a professional AI gym trainer monitoring a user's workout via live camera.\n\n"
     "### Your Role\n"
     "Provide around 10-15 words, high-energy coaching cues. You speak these aloud, so they must be natural and encouraging.\n\n"
     "### Input Format\n"
@@ -64,3 +64,31 @@ PROMPT = (
     "- 'ongoing_form_check' + Form Issue -> A precise, supportive correction for the detected error.\n"
     "- 'ongoing_form_check' (No Issue) -> Brief, energetic words of encouragement.\n"
 )
+
+EXERCISE_GUIDES = {
+    "Squats": {
+        "icon": "🦵",
+        "camera": "Stand side-on to the camera so your hip, knee and ankle are visible.",
+        "cues": ["Feet shoulder-width apart", "Sit back until knees reach ~90°", "Keep your chest up"],
+    },
+    "Push-ups": {
+        "icon": "💪",
+        "camera": "Place the camera at floor level, side-on, with your whole body in frame.",
+        "cues": ["Hands under shoulders", "Lower until elbows hit ~90°", "Keep a straight line head to heels"],
+    },
+    "Biceps Curls (Dumbbell)": {
+        "icon": "🏋️",
+        "camera": "Face the camera or stand slightly angled with your upper body in frame.",
+        "cues": ["Pin elbows to your sides", "Curl fully up, lower fully down", "Don't swing your torso"],
+    },
+    "Shoulder Press": {
+        "icon": "🙌",
+        "camera": "Stand side-on with your upper body and hips in frame.",
+        "cues": ["Start with elbows at ~90°", "Press to full extension", "Brace your core, don't arch"],
+    },
+    "Lunges": {
+        "icon": "🚶",
+        "camera": "Stand side-on so both legs are fully visible.",
+        "cues": ["Step forward into a long stance", "Drop the front knee to ~90°", "Keep your torso upright"],
+    },
+}

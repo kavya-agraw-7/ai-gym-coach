@@ -24,11 +24,24 @@ def sync_metrics_update(context):
     if not latest_metrics:
         return
     
-    reps = latest_metrics.get("reps", 0)
+    pose_detected = latest_metrics.get("pose_detected", True)
+    st.session_state.pose_detected = pose_detected
 
-    if reps is None:
-        reps = 0
-        
+    if not pose_detected:
+        if st.session_state.get("voice_pipeline"):
+            result = st.session_state.voice_pipeline.process_event(
+                event="no_pose_detected",
+                exercise=exercise,
+                metrics={"issue": "No pose detected! Please step into the camera frame."},
+            )
+
+            if result:
+                st.session_state.audio_to_play, st.session_state.coach_feedback = result
+
+        return
+
+    reps = latest_metrics.get("reps") or 0
+
     st.session_state.reps = reps
 
     fields = METRICS_FIELDS.get(exercise)
@@ -61,7 +74,7 @@ def sync_metrics_update(context):
         newly_completed = sets_completed - last_saved_sets
         now_ts = time.time()
         started_at = st.session_state.get("set_cycle_started_at", now_ts)
-        time_taken = now_ts - started_at
+        time_taken = int(round(now_ts - started_at))
         user_id = st.session_state.get("user_id", 0)
 
         add_exercise(user_id, exercise, newly_completed * reps_per_set, newly_completed, time_taken)
@@ -92,18 +105,6 @@ def sync_metrics_update(context):
             if result:
                 st.session_state.audio_to_play, st.session_state.coach_feedback = result
                 
-    pose_detected = latest_metrics.get("pose_detected", True)
-    
-    if not pose_detected and st.session_state.get("voice_pipeline"):
-        result = st.session_state.voice_pipeline.process_event(
-            event="no_pose_detected",
-            exercise=exercise,
-            metrics={"issue": "No pose detected! Please step into the camera frame."},
-        )
-    
-        if result:
-            st.session_state.audio_to_play, st.session_state.coach_feedback = result
-
     if st.session_state.get("voice_pipeline"):
         result = st.session_state.voice_pipeline.process_event(
             event="ongoing_form_check",

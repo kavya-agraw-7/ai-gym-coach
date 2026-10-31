@@ -14,15 +14,16 @@ from detectors.shoulder_press import ShoulderPressDetector
 from detectors.lunges import LungesDetector
 from services.config.workout_config import POSE_CONNECTIONS
 
+MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "ml_models", "pose_landmarker_full.task")
+
 
 class VideoProcessorClass(VideoProcessorBase):
-    def __init__(self):
+    def __init__(self, exercise_type="Squats"):
         self._lock = threading.Lock()
         self._latest_metrics = None
-        self._exercise_type = "Squats"
+        self._exercise_type = exercise_type
 
-        model_path = os.path.join(os.getcwd(), "ml_models", "pose_landmarker_full.task")
-        base_option = python.BaseOptions(model_asset_path=model_path)
+        base_option = python.BaseOptions(model_asset_path=MODEL_PATH)
 
         options = vision.PoseLandmarkerOptions(
             base_options=base_option,
@@ -88,29 +89,46 @@ class VideoProcessorClass(VideoProcessorBase):
                 )
             
     def _draw_no_pose_warnings(self, img):
+        self._draw_hud(img, self.get_exercise(), (self._latest_metrics or {}).get("reps", 0))
+
         cv2.putText(
             img,
             "NO POSE DETECTED",
-            (30, 50),
+            (30, 100),
             cv2.FONT_HERSHEY_SIMPLEX,
             1,
-            (0, 255, 0),
+            (0, 191, 255),
             2,
             cv2.LINE_AA,
         )
 
         cv2.putText(
             img,
-            "PLEASE FACE THE CAMERA",
-            (30, 100),
+            "STEP INTO THE CAMERA FRAME",
+            (30, 145),
             cv2.FONT_HERSHEY_SIMPLEX,
             1,
-            (0, 255, 0),
+            (0, 191, 255),
             2,
             cv2.LINE_AA,
         )
 
+    def _draw_hud(self, img, ex_type, reps):
+        w = img.shape[1]
+
+        overlay = img.copy()
+        cv2.rectangle(overlay, (0, 0), (w, 56), (20, 13, 10), -1)
+        cv2.addWeighted(overlay, 0.6, img, 0.4, 0, img)
+
+        cv2.putText(img, ex_type.upper(), (20, 38), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2, cv2.LINE_AA)
+
+        reps_text = f"REPS: {reps}"
+        (text_w, _), _ = cv2.getTextSize(reps_text, cv2.FONT_HERSHEY_SIMPLEX, 1.1, 3)
+        cv2.putText(img, reps_text, (w - text_w - 20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (0, 230, 118), 3, cv2.LINE_AA)
+
     def _draw_overlays(self, img, metrics, ex_type):
+        self._draw_hud(img, ex_type, metrics.get("reps", 0))
+
         if ex_type == "Squats":
             self._draw_squats_overlays(img, metrics)
         elif ex_type == "Push-ups":
@@ -196,7 +214,7 @@ class VideoProcessorClass(VideoProcessorBase):
 
         mp_image = mp.Image(
             image_format=mp.ImageFormat.SRGB,
-            data=cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+            data=cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         )
 
         self._frame_timestamps_ms += 30
@@ -211,9 +229,9 @@ class VideoProcessorClass(VideoProcessorBase):
 
             detector = self._detectors.get(ex_type)
 
-            if detector:
-                metrics = detector.process(landmarks)
+            metrics = detector.process(landmarks) if detector else None
 
+            if metrics:
                 metrics["pose_detected"] = True
 
                 self._draw_overlays(image, metrics, ex_type)

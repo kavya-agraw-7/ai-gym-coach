@@ -2,11 +2,13 @@ import os
 import streamlit as st
 import streamlit.components.v1 as components
 import base64
- 
+
+STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "static")
+
 
 def load_css(file_path):
     if os.path.exists(file_path):
-        with open(file_path) as f:
+        with open(file_path, encoding="utf-8") as f:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 
@@ -15,7 +17,7 @@ def inject_local_font(font_path, font_name):
         return  
     
     with open(font_path, "rb") as f:
-        encoded = base64.b64encode(f.read()).decode()# base 64 se apan choti images ko text me convert kr skte hai
+        encoded = base64.b64encode(f.read()).decode()  # base 64 se apan choti images ko text me convert kr skte hai
 
     ext = os.path.splitext(font_path)[1].lstrip(".")
     fmt = {"otf": "opentype"}.get(ext, ext)
@@ -33,7 +35,7 @@ def inject_local_font(font_path, font_name):
     """, unsafe_allow_html=True)
 
 def inject_webrtc_styles():
-    font_path = os.path.join(os.getcwd(), "static", "AdobeClean.otf")
+    font_path = os.path.join(STATIC_DIR, "AdobeClean.otf")
     
     if not os.path.exists(font_path):
         return

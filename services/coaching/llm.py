@@ -23,10 +23,14 @@ class LLMCoach:
             model="llama-3.3-70b-versatile",
             messages=messages,
             temperature=0.4,
+            max_tokens=60,
+            timeout=8,
         )
 
-        text = response.choices[0].message.content.strip()
+        text = (response.choices[0].message.content or "").strip()
+        self.history.append({"role": "user", "content": prompt})
         self.history.append({"role": "assistant", "content": text})
+        self.history = self.history[-10:]
 
         return text
     

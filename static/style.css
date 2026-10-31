@@ -1,181 +1,479 @@
 /* =========================================================
-   GLOBAL THEME
+   REPSENSE — DESIGN SYSTEM
+   Dark, layered, Linear/Vercel-inspired.
+   Base colours come from .streamlit/config.toml
 ========================================================= */
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap');
+
+:root {
+  --bg: #070A12;
+  --surface: rgba(255, 255, 255, 0.03);
+  --surface-2: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(124, 140, 248, 0.45);
+  --text: #EDF0F7;
+  --text-dim: #8B93A7;
+  --accent: #7C8CF8;
+  --accent-2: #46C8FF;
+  --success: #3EDC97;
+  --warning: #FFC247;
+  --glow: rgba(124, 140, 248, 0.35);
+}
+
+/* ---------- Typography ---------- */
+
+html, body, .stApp, .stApp p, .stApp li, .stApp label,
+.stApp input, .stApp textarea, .stApp button,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5 {
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Layered ambient background ---------- */
+
 .stApp {
-  background-color: #0A0D14;
-  color: #fff;
+  background:
+    radial-gradient(900px 420px at 15% -10%, rgba(124, 140, 248, 0.14), transparent 65%),
+    radial-gradient(800px 420px at 85% -12%, rgba(70, 200, 255, 0.10), transparent 60%),
+    radial-gradient(1000px 600px at 50% 115%, rgba(62, 220, 151, 0.05), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+[data-testid="stHeader"] {
+  background: transparent;
 }
 
 [data-testid="stSidebar"] {
-  background-color: #111520;
+  background: rgba(10, 13, 22, 0.85);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(18px);
 }
 
-/* =========================================================
-   TYPOGRAPHY (SCOPED – safer)
-========================================================= */
-
-.block-container,
-.block-container * {
-  font-family: 'AdobeClean', sans-serif !important;
-}
-
-/* =========================================================
-   LAYOUT
-========================================================= */
-
-.block-container {
-  padding: 50px 3rem !important;
-  max-width: 750px !important;
-}
-
-/* =========================================================
-   BUTTONS
-========================================================= */
-
-button,
-.stButton button,
-.stDownloadButton button,
-.MuiBox-root button {
-  background-color: #181D2A !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 0 !important;
-  font-family: 'AdobeClean', sans-serif !important;
-}
-
-/* =========================================================
-   INPUTS & TEXT ELEMENTS
-========================================================= */
-
-input,
-textarea,
-p,
-li,
-code,
-[data-testid="stSelectbox"] > div > div,
-[data-baseweb="select"] > div,
-[data-baseweb="popover"] ul,
-[data-baseweb="menu"] {
-  border-radius: 0 !important;
-  font-family: 'AdobeClean', sans-serif !important;
-}
-
-/* =========================================================
-   METRICS
-========================================================= */
-
-[data-testid="stMetric"] {
-  background-color: #181D2A;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 1rem 1.2rem;
-  border-radius: 0;
-}
-
-[data-testid="stMetric"] div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-[data-testid="stMetricValue"] {
-  font-size: 1.5rem !important;
-  font-weight: 400 !important;
-}
-
-[data-testid="stMetricLabel"] {
-  font-size: 15px !important;
+[data-testid="stSidebar"]::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
   opacity: 0.6;
 }
 
-[data-testid="stMetric"] div label p {
-  font-size: 16px !important;
+.block-container {
+  padding-top: 2.75rem !important;
+  padding-bottom: 4rem !important;
+  max-width: 920px !important;
 }
 
-/* =========================================================
-   CONTAINERS / CARDS
-========================================================= */
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(124, 140, 248, 0.45); }
 
-.stContainer,
-.stExpander,
-.stTabs,
-.stColumns,
-.stPopover,
-.stAlertContainer,
-.stStatusContainer,
-.stMetric,
-.stTable,
-.stDataFrame,
-.stForm,
-.stSelectbox,
-[data-baseweb="select"] > div,
-[data-testid="stForm"],
-[data-testid="stMetric"],
-[data-testid="stNumberInputContainer"],
-[data-testid="stDataFrameColumnMenu"],
-[data-testid="stHeadingWithActionElements"],
-[data-testid="stCaptionContainer"] p,
-[data-testid="stAlertContentInfo"] p,
-[data-testid="stSidebarNavLink"],
-[data-testid="stMarkdownContainer"] h3,
-[data-baseweb="popover"],
-[data-baseweb="menu"],
-div[role="menu"],
-div[role="menuitem"] {
-  border-radius: 0 !important;
-  font-family: 'AdobeClean', sans-serif !important;
+/* ---------- Motion primitives ---------- */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* =========================================================
-   DATAFRAME FIX
-========================================================= */
-
-.stDataFrame,
-.stDataFrame div,
-.stDataFrameGlideDataEditor {
-  border-radius: 0 !important;
-  font-family: 'AdobeClean', sans-serif !important;
+@keyframes floatOrb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(14px, -18px) scale(1.06); }
 }
 
-/* =========================================================
-   INTERACTIVE ELEMENTS
-========================================================= */
-
-.stTextInput,
-.stTextArea,
-.stNumberInput,
-.stSlider,
-.stMultiselect,
-.stRadio,
-.stCheckbox,
-.stToggle,
-.stFileUploader,
-.stColorPicker,
-.stDateInput,
-.stTimeInput,
-.stCameraInput,
-[data-testid="stTextInput"] > div,
-[data-testid="stButton"] button,
-[data-testid="stBaseButton-secondaryFormSubmit"],
-[data-testid="stStatusWidget"] {
-  border-radius: 0 !important;
-  font-family: 'AdobeClean', sans-serif !important;
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  70%      { box-shadow: 0 0 0 6px transparent; opacity: 0.75; }
 }
 
-/* =========================================================
-   MARKDOWN
-========================================================= */
-
-[data-testid="stMarkdownContainer"] strong {
-  font-family: 'AdobeClean', sans-serif !important;
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
 }
 
-/* =========================================================
-   FORM
-========================================================= */
-
-.stForm {
-  margin-top: 2rem !important;
-  padding: 1.5rem 1rem !important;
-  background-color: #181D2A !important;
-  color: #fff;
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 2.4rem 0 1.6rem;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Floating glow orbs, clipped to the hero */
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero::before {
+  width: 260px; height: 260px;
+  top: -70px; left: 6%;
+  background: radial-gradient(circle, rgba(124, 140, 248, 0.28), transparent 70%);
+  animation: floatOrb 9s ease-in-out infinite;
+}
+
+.hero::after {
+  width: 220px; height: 220px;
+  top: -40px; right: 8%;
+  background: radial-gradient(circle, rgba(70, 200, 255, 0.22), transparent 70%);
+  animation: floatOrb 11s ease-in-out infinite reverse;
+}
+
+.hero h1 {
+  font-size: 2.9rem;
+  font-weight: 800;
+  line-height: 1.08;
+  margin: 0.9rem 0 0.8rem;
+  letter-spacing: -0.04em;
+}
+
+.hero .gradient-text {
+  background: linear-gradient(100deg, #A5B4FF 0%, var(--accent) 35%, var(--accent-2) 70%, #7EE8C7 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 7s ease-in-out infinite;
+}
+
+.hero p {
+  color: var(--text-dim);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: 540px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #B7C2FF;
+  background: rgba(124, 140, 248, 0.10);
+  border: 1px solid rgba(124, 140, 248, 0.28);
+  border-radius: 999px;
+  padding: 0.38rem 0.95rem;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 24px rgba(124, 140, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.pulse-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--success);
+  animation: pulseDot 2.2s ease-out infinite;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  position: relative;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.4rem 1.5rem;
+  height: 100%;
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s ease, box-shadow 0.25s ease;
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+              0 14px 40px rgba(0, 0, 0, 0.35),
+              0 0 32px rgba(124, 140, 248, 0.10);
+}
+
+.card h4 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card p, .card li {
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.card ul {
+  margin: 0.45rem 0 0 0;
+  padding-left: 1.1rem;
+}
+
+.card li::marker { color: var(--accent); }
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px; height: 30px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(124, 140, 248, 0.22), rgba(70, 200, 255, 0.12));
+  border: 1px solid rgba(124, 140, 248, 0.35);
+  color: #B7C2FF;
+  font-weight: 800;
+  font-size: 0.85rem;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 0.7rem;
+  box-shadow: 0 0 18px rgba(124, 140, 248, 0.15);
+}
+
+/* ---------- Buttons ---------- */
+
+.stButton button, .stFormSubmitButton button {
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--border);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.25s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+.stButton button:hover, .stFormSubmitButton button:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-hover);
+  box-shadow: 0 8px 26px rgba(124, 140, 248, 0.22);
+}
+
+.stButton button:active, .stFormSubmitButton button:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.stButton button[kind="primary"],
+.stFormSubmitButton button[kind="primary"],
+.stFormSubmitButton button[kind="primaryFormSubmit"] {
+  background: linear-gradient(135deg, #6E7FF3 0%, #5A8DF5 55%, #46C8FF 130%);
+  background-size: 160% 160%;
+  border: 1px solid rgba(165, 180, 255, 0.45);
+  box-shadow: 0 4px 20px rgba(110, 127, 243, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.stButton button[kind="primary"]:hover,
+.stFormSubmitButton button[kind="primary"]:hover,
+.stFormSubmitButton button[kind="primaryFormSubmit"]:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 8px 32px rgba(110, 127, 243, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  filter: brightness(1.06);
+}
+
+/* ---------- Inputs ---------- */
+
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input {
+  border-radius: 10px;
+}
+
+[data-baseweb="input"], [data-baseweb="select"] > div {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: var(--border) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(124, 140, 248, 0.18) !important;
+}
+
+/* ---------- Metrics ---------- */
+
+[data-testid="stMetric"] {
+  position: relative;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.95rem 1.1rem;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-testid="stMetric"]:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}
+
+[data-testid="stMetric"]::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 12%; right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(124, 140, 248, 0.5), transparent);
+}
+
+[data-testid="stMetricLabel"] p {
+  font-size: 0.72rem !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+}
+
+[data-testid="stMetricValue"] {
+  font-size: 1.65rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Forms, alerts, tables, progress ---------- */
+
+[data-testid="stForm"] {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.6rem 1.4rem;
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 36px rgba(0, 0, 0, 0.3);
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-testid="stAlert"] {
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+
+[data-testid="stDataFrame"] {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+[data-testid="stTable"] table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+[data-testid="stProgress"] > div > div > div {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+[data-testid="stProgress"] > div > div > div > div {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--success), var(--accent));
+  background-size: 300% 100%;
+  border-radius: 999px;
+  animation: shimmer 4s linear infinite;
+  box-shadow: 0 0 14px rgba(124, 140, 248, 0.4);
+}
+
+hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+/* ---------- Coach bubble ---------- */
+
+.coach-bubble {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  background: linear-gradient(135deg, rgba(124, 140, 248, 0.14), rgba(70, 200, 255, 0.06));
+  border: 1px solid rgba(124, 140, 248, 0.32);
+  border-radius: 16px;
+  padding: 1rem 1.2rem;
+  margin: 0.6rem 0 1rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 30px rgba(124, 140, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.coach-bubble .avatar {
+  font-size: 1.55rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(124, 140, 248, 0.5));
+}
+
+.coach-bubble .label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #B7C2FF;
+}
+
+.coach-bubble .text {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-top: 0.2rem;
+}
+
+/* ---------- Status pills ---------- */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  padding: 0.28rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  backdrop-filter: blur(6px);
+}
+
+.status-pill .pulse-dot { width: 7px; height: 7px; }
+
+.status-pill.live {
+  color: var(--success);
+  background: rgba(62, 220, 151, 0.10);
+  border-color: rgba(62, 220, 151, 0.3);
+  box-shadow: 0 0 18px rgba(62, 220, 151, 0.12);
+}
+
+.status-pill.live .pulse-dot { background: var(--success); color: var(--success); }
+
+.status-pill.waiting {
+  color: var(--warning);
+  background: rgba(255, 194, 71, 0.10);
+  border-color: rgba(255, 194, 71, 0.3);
+}
+
+.status-pill.waiting .pulse-dot { background: var(--warning); color: var(--warning); }
+
+/* ---------- Misc ---------- */
+
+/* Hide the autoplay coach audio player */
+[data-testid="stAudio"] { display: none; }
