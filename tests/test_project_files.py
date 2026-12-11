@@ -30,9 +30,11 @@ def test_requirements_are_pinned():
     assert {"streamlit", "streamlit-webrtc", "mediapipe", "groq", "gtts", "pandas", "python-dotenv"} <= names
 
 
-def test_packages_txt_only_has_libgl1():
-    # libglib2.0-0 variants are not available on every Streamlit Cloud image and fail the apt step
-    assert (ROOT / "packages.txt").read_text().split() == ["libgl1"]
+def test_packages_txt_uses_portable_names():
+    # OpenCV needs libGL and glib (libgthread-2.0.so.0). The glib library package is named
+    # libglib2.0-0 or libglib2.0-0t64 depending on the Streamlit Cloud image, and the wrong one
+    # fails the apt step. libglib2.0-bin has the same name everywhere and pulls in the right one.
+    assert (ROOT / "packages.txt").read_text().split() == ["libgl1", "libglib2.0-bin"]
 
 
 def test_pose_model_present():
